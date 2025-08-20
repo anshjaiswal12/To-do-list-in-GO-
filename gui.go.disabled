@@ -1,0 +1,198 @@
+package main
+
+import (
+	"fmt"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/app"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/theme"
+	"fyne.io/fyne/v2/widget"
+)
+
+// GUI handles the graphical user interface
+type GUI struct {
+	app         fyne.App
+	window      fyne.Window
+	taskManager *TaskManager
+	taskList    *widget.List
+	tasks       []Task
+}
+
+// NewGUI creates a new GUI instance
+func NewGUI(taskManager *TaskManager) *GUI {
+	gui := &GUI{
+		app:         app.New(),
+		taskManager: taskManager,
+	}
+	
+	// Set app metadata
+	gui.app.SetIcon(theme.CheckmarkIcon())
+	
+	// Create main window
+	gui.window = gui.app.NewWindow("Todo Manager")
+	gui.window.Resize(fyne.NewSize(600, 500))
+	gui.window.CenterOnScreen()
+	
+	// Initialize tasks slice
+	gui.tasks = taskManager.GetTasks()
+	
+	return gui
+}
+
+// Run starts the GUI application
+func (gui *GUI) Run() {
+	// Create the main UI
+	gui.createUI()
+	
+	// Show the window
+	gui.window.ShowAndRun()
+}
+
+// createUI builds the main user interface
+func (gui *GUI) createUI() {
+	// Create input field for new tasks
+	taskInput := widget.NewEntry()
+	taskInput.SetPlaceHolder("Enter a new task...")
+	taskInput.OnSubmitted = func(text string) {
+		if text != "" {
+			gui.addTask(text)
+			taskInput.SetText("")
+		}
+	}
+	
+	// Create add button
+	addButton := widget.NewButtonWithIcon("Add Task", theme.ContentAddIcon(), func() {
+		text := taskInput.Text
+		if text != "" {
+			gui.addTask(text)
+			taskInput.SetText("")
+		}
+	})
+	
+	// Create input container
+	inputContainer := container.NewBorder(nil, nil, nil, addButton, taskInput)
+	
+	// Create task list
+	gui.taskList = widget.NewList(
+		func() int { return len(gui.tasks) },
+		func() fyne.CanvasObject {
+			return container.NewHBox(
+				widget.NewCheck("", nil),
+				widget.NewLabel("Task Title"),
+				widget.NewLabel("Created"),
+				widget.NewButtonWithIcon("", theme.DeleteIcon(), nil),
+			)
+		},
+		func(id widget.ListItemID, obj fyne.CanvasObject) {
+			container := obj.(*fyne.Container)
+			
+			// Get the task for this item
+			task := gui.tasks[id]
+			
+			// Update checkbox
+			checkbox := container.Objects[0].(*widget.Check)
+			checkbox.SetChecked(task.Completed)
+			checkbox.OnChanged = func(checked bool) {
+				gui.toggleTask(task.ID, checked)
+			}
+			
+			// Update title label
+			titleLabel := container.Objects[1].(*widget.Label)
+			titleLabel.SetText(task.Title)
+			
+			// Update date label
+			dateLabel := container.Objects[2].(*widget.Label)
+			dateLabel.SetText(task.CreatedAt.Format("2006-01-02 15:04"))
+			
+			// Update delete button
+			deleteBtn := container.Objects[3].(*widget.Button)
+			deleteBtn.OnTapped = func() {
+				gui.deleteTask(task.ID)
+			}
+		},
+	)
+	
+	// Create header labels
+	headerContainer := container.NewHBox(
+		widget.NewLabel("Status"),
+		widget.NewLabel("Task"),
+		widget.NewLabel("Created"),
+		widget.NewLabel("Actions"),
+	)
+	
+	// Create main container
+	mainContainer := container.NewBorder(
+		container.NewVBox(
+			widget.NewLabel("Add New Task"),
+			inputContainer,
+			widget.NewSeparator(),
+			headerContainer,
+		),
+		nil, nil, nil,
+		gui.taskList,
+	)
+	
+	// Set the main content
+	gui.window.SetContent(mainContainer)
+}
+
+// addTask adds a new task to the list
+func (gui *GUI) addTask(title string) {
+	if err := gui.taskManager.AddTask(title); err != nil {
+		dialog.ShowError(err, gui.window)
+		return
+	}
+	
+	// Refresh the task list
+	gui.refreshTasks()
+	
+	// Show success message
+	dialog.ShowInformation("Success", "Task added successfully!", gui.window)
+}
+
+// toggleTask marks a task as completed or uncompleted
+func (gui *GUI) toggleTask(id int, completed bool) {
+	if completed {
+		if err := gui.taskManager.MarkTaskDone(id); err != nil {
+			dialog.ShowError(err, gui.window)
+			return
+		}
+	} else {
+		// For simplicity, we'll just show a message that unchecking isn't supported
+		// In a real app, you might want to add an "uncomplete" method
+		dialog.ShowInformation("Info", "Use the CLI to uncheck tasks for now", gui.window)
+		return
+	}
+	
+	// Refresh the task list
+	gui.refreshTasks()
+}
+
+// deleteTask removes a task from the list
+func (gui *GUI) deleteTask(id int) {
+	// Show confirmation dialog
+	dialog.ShowConfirm("Confirm Delete", 
+		fmt.Sprintf("Are you sure you want to delete task %d?", id),
+		func(confirmed bool) {
+			if confirmed {
+				if err := gui.taskManager.DeleteTask(id); err != nil {
+					dialog.ShowError(err, gui.window)
+					return
+				}
+				
+				// Refresh the task list
+				gui.refreshTasks()
+				
+				// Show success message
+				dialog.ShowInformation("Success", "Task deleted successfully!", gui.window)
+			}
+		}, gui.window)
+}
+
+// refreshTasks updates the GUI with the latest task data
+func (gui *GUI) refreshTasks() {
+	gui.tasks = gui.taskManager.GetTasks()
+	gui.taskList.Refresh()
+}

@@ -1,0 +1,34 @@
+# Build artifacts
+todo-manager*
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Temporary files
+demo_input.txt
+*.tmp
+*.bak
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Go specific
+*.test
+*.out
+go.work
+
+# Tasks data (optional - uncomment if you don't want to track user data)
+# tasks.json

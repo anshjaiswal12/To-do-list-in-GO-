@@ -1,0 +1,71 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Buy groceries",
+      "completed": true,
+      "created_at": "2025-08-20T12:07:38.8158096+05:30"
+    },
+    {
+      "id": 2,
+      "title": "Buy groceries",
+      "completed": false,
+      "created_at": "2025-08-20T12:11:41.7796672+05:30"
+    },
+    {
+      "id": 4,
+      "title": "Study Go programming",
+      "completed": false,
+      "created_at": "2025-08-20T12:11:41.7985997+05:30"
+    },
+    {
+      "id": 5,
+      "title": "Complete Go project",
+      "completed": false,
+      "created_at": "2025-08-20T12:12:42.2228283+05:30"
+    },
+    {
+      "id": 6,
+      "title": "Review code documentation",
+      "completed": false,
+      "created_at": "2025-08-20T12:12:42.2233757+05:30"
+    },
+    {
+      "id": 7,
+      "title": "Test cross-platform compatibility",
+      "completed": false,
+      "created_at": "2025-08-20T12:12:42.2244851+05:30"
+    },
+    {
+      "id": 8,
+      "title": "Complete Go project",
+      "completed": false,
+      "created_at": "2025-08-20T12:15:52.6026154+05:30"
+    },
+    {
+      "id": 9,
+      "title": "Review code documentation",
+      "completed": false,
+      "created_at": "2025-08-20T12:15:52.6031401+05:30"
+    },
+    {
+      "id": 10,
+      "title": "Test cross-platform compatibility",
+      "completed": false,
+      "created_at": "2025-08-20T12:15:52.6042001+05:30"
+    },
+    {
+      "id": 12,
+      "title": "Batman",
+      "completed": false,
+      "created_at": "2025-08-20T12:18:11.434804+05:30"
+    },
+    {
+      "id": 13,
+      "title": "quantum physics",
+      "completed": false,
+      "created_at": "2025-08-20T12:18:23.7665566+05:30"
+    }
+  ],
+  "next_id": 14
+}
